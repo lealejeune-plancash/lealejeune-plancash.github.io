@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Piles et roue des kiffs</title></head><body>
+<!-- PCW WIDGET START : widget piles + roue des kiffs (dashboard Notion) -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Livvic:wght@400;700&display=swap');
+html,body{margin:0;background:#FFF3E1}
+.pcw{overflow-x:hidden;box-sizing:border-box;font-family:Livvic,Helvetica,sans-serif;color:#1d1d1d;background:#FFF3E1;padding:16px}
+.pcw *{box-sizing:border-box}
+.pcw h2{font-family:Livvic,Helvetica,sans-serif;font-size:17px;font-weight:700;margin:0 0 12px;color:#1d1d1d;letter-spacing:0;text-transform:none}
+.pcw .pile{margin:0 0 14px}.pcw .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.pcw .bat{display:flex;align-items:center}.pcw .bd{flex:1;height:30px;border:3px solid #3C0A55;border-radius:8px;padding:3px;background:#fff}
+.pcw .fill{height:100%;width:0;border-radius:4px;transition:width 1.2s ease;background:repeating-linear-gradient(90deg,var(--c) 0 18%,transparent 18% 20%)}
+.pcw .cap{width:7px;height:13px;background:#3C0A55;border-radius:0 3px 3px 0}
+.pcw .ok{font-size:13px;color:#9716CF;font-weight:700;min-height:16px}
+.pcw .wb{text-align:center;margin-top:8px}.pcw canvas{width:260px;height:260px;max-width:100%}
+.pcw .ptr{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #3C0A55;margin:0 auto -6px;position:relative;z-index:2}
+.pcw button{font-family:Livvic,Helvetica,sans-serif;font-weight:700;font-size:14px;border:3px solid #3C0A55;border-radius:999px;padding:8px 18px;background:#9716CF;color:#fff;cursor:pointer;margin:6px 4px}
+.pcw button:disabled{background:#DCCDF7;color:#3C0A55;cursor:not-allowed}.pcw button.alt{background:#8BF0D7;color:#3C0A55}
+.pcw .res{font-size:16px;font-weight:700;min-height:22px;margin-top:8px;color:#9716CF}.pcw .hint{font-size:12px;color:#555}
+</style>
+<div class="pcw">
+<h2>Mes piles du jour</h2>
+<div class="pile"><div class="lab"><span>Pile matrice</span><span id="pcw-mt">…</span></div><div class="bat"><div class="bd"><div class="fill" id="pcw-mf" style="--c:#9716CF"></div></div><div class="cap"></div></div><div class="ok" id="pcw-mo"></div></div>
+<div class="pile"><div class="lab"><span>Pile Home &amp; admin</span><span id="pcw-ht">…</span></div><div class="bat"><div class="bd"><div class="fill" id="pcw-hf" style="--c:#8BF0D7"></div></div><div class="cap"></div></div><div class="ok" id="pcw-ho"></div></div>
+<div style="text-align:center"><button class="alt" id="pcw-ref">Actualiser</button><button class="alt" id="pcw-party">Confettis et applaudissements</button></div>
+<div class="wb"><h2>La roue des kiffs</h2><div class="ptr"></div><canvas id="pcw-w" width="520" height="520"></canvas><br>
+<button id="pcw-spin" disabled>Tourner la roue</button><div class="hint" id="pcw-lock"></div><div class="res" id="pcw-res"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+(function(){
+// === DATA: edit here ===
+// DATA_URL: n8n webhook that reads the Notion dashboard and returns the pile numbers.
+// KIFFS: [full text shown after the spin, short label written on the wheel]. Add or remove lines freely.
+var DATA_URL="https://plancash.app.n8n.cloud/webhook/piles-et-roue-des-kiffs";
+var KIFFS=[
+ ["1 h de lecture, tout le numérique en off","1 h lecture off"],
+ ["3 épisodes de série en binge watching","3 épisodes"],
+ ["Achats de bouffe chez le traiteur","Traiteur"],
+ ["1 soirée ou 1 week-end sans taf","Soirée sans taf"],
+ ["Un achat de gadget utile sur Amazon","Gadget utile"],
+ ["1 balade en forêt ou dans un parc inhabituel","Balade nature"],
+ ["1 cours de yoga ou de danse rien que pour moi","Yoga ou danse"]
+];
+// === ENGINE: NE PAS MODIFIER ===
+var COL=["#9716CF","#FFA05A","#8BF0D7","#E0218A","#DCCDF7","#FFC896","#C4FFF1"],TXT=["#fff","#1d1d1d","#1d1d1d","#fff","#1d1d1d","#1d1d1d","#1d1d1d"];
+function $(i){return document.getElementById(i)}
+var full=false;
+function setPile(p,f,t,o,d,tot){$(t).textContent=p+" %"+(tot?"  ·  "+d+"/"+tot+" tâches":"  ·  aucune tâche");setTimeout(function(){$(f).style.width=p+"%"},100);$(o).textContent=p>=100?"Pile pleine !":""}
+function applause(){try{var A=new (window.AudioContext||window.webkitAudioContext)();var n=A.sampleRate*0.04;for(var i=0;i<45;i++){var b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(var j=0;j<n;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/n,4);var s=A.createBufferSource();s.buffer=b;var fl=A.createBiquadFilter();fl.type="bandpass";fl.frequency.value=1200+Math.random()*1500;var g=A.createGain();g.gain.value=0.5+Math.random()*0.5;s.connect(fl);fl.connect(g);g.connect(A.destination);s.start(A.currentTime+Math.random()*2.5)}}catch(e){}}
+function party(sound){if(window.confetti){var c=["#9716CF","#DCCDF7","#8BF0D7","#C4FFF1","#FFA05A","#E0218A","#FFF3E1"];confetti({particleCount:140,spread:90,origin:{y:0.35},colors:c});setTimeout(function(){confetti({particleCount:90,angle:60,spread:70,origin:{x:0},colors:c});confetti({particleCount:90,angle:120,spread:70,origin:{x:1},colors:c})},350)}if(sound)applause()}
+function load(){fetch(DATA_URL,{cache:"no-store"}).then(function(r){return r.json()}).then(function(D){
+ setPile(D.m,"pcw-mf","pcw-mt","pcw-mo",D.md,D.mt);setPile(D.h,"pcw-hf","pcw-ht","pcw-ho",D.hd,D.ht);
+ full=D.m>=100&&D.h>=100;$("pcw-spin").disabled=!full;$("pcw-lock").textContent=full?"":"Remplis tes 2 piles pour débloquer la roue.";
+ if(D.m>=100||D.h>=100)setTimeout(function(){party(full)},900);
+}).catch(function(){$("pcw-mt").textContent="lecture impossible";$("pcw-ht").textContent="réessaie Actualiser"})}
+var cv=$("pcw-w"),cx=cv.getContext("2d"),R=250,rot=0,n=KIFFS.length;
+function draw(){cx.clearRect(0,0,520,520);for(var i=0;i<n;i++){var a0=rot+i*2*Math.PI/n,a1=a0+2*Math.PI/n;cx.beginPath();cx.moveTo(260,260);cx.arc(260,260,R,a0,a1);cx.closePath();cx.fillStyle=COL[i%COL.length];cx.fill();cx.lineWidth=5;cx.strokeStyle="#3C0A55";cx.stroke();cx.save();cx.translate(260,260);cx.rotate(a0+Math.PI/n);cx.fillStyle=TXT[i%TXT.length];cx.font="bold 26px Livvic, sans-serif";cx.textAlign="right";cx.textBaseline="middle";cx.fillText(KIFFS[i][1],R-18,0);cx.restore()}cx.beginPath();cx.arc(260,260,R,0,2*Math.PI);cx.lineWidth=8;cx.stroke();cx.beginPath();cx.arc(260,260,26,0,2*Math.PI);cx.fillStyle="#FFF3E1";cx.fill();cx.lineWidth=6;cx.stroke()}
+draw();setTimeout(draw,300);window.addEventListener("load",draw);if(document.fonts)document.fonts.ready.then(draw);
+$("pcw-spin").onclick=function(){var sp=this;sp.disabled=true;$("pcw-res").textContent="";var start=rot,target=start+2*Math.PI*(5+Math.random()*3)+Math.random()*2*Math.PI,t0=null,dur=4500;
+ function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);rot=start+(target-start)*e;draw();if(p<1)requestAnimationFrame(step);else{var a=((-Math.PI/2-rot)%(2*Math.PI)+4*Math.PI)%(2*Math.PI),k=Math.floor(a/(2*Math.PI/n));$("pcw-res").textContent="Ton kiff bonus : "+KIFFS[k][0];party(true);sp.disabled=false}}
+ requestAnimationFrame(step)};
+$("pcw-ref").onclick=load;$("pcw-party").onclick=function(){party(true)};
+load();
+})();
+</script>
+<!-- PCW WIDGET END -->
+</body></html>
